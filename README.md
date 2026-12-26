@@ -2,6 +2,19 @@
 
 Shell, tmux, Neovim (LazyVim) and terminal setup for a Mac and Linux servers, managed with [chezmoi](https://chezmoi.io).
 
+> **Saving changes: always commit with chezmoi, then push.**
+> Configs on this Mac are symlinks into `~/.local/share/chezmoi`, so editing them changes the repo,
+> but nothing reaches GitHub (or other machines) until you commit and push:
+>
+> ```sh
+> chezmoi git status                      # what changed
+> chezmoi git -- commit -am "what and why"
+> chezmoi git push
+> ```
+>
+> New files: `chezmoi add <file>` first. Other machines then pick it up with `chezmoi update`.
+> A new shell on the Mac reminds you about uncommitted or unpushed changes.
+
 ## Install
 
 On a new machine (macOS or Linux, no root needed):

@@ -123,7 +123,9 @@ if [[ $DOTFILES_GROUP == mac && -d ~/.local/share/chezmoi/.git ]] && [[ -o inter
   () {
     local repo=~/.local/share/chezmoi n
     n=$(git -C $repo status --porcelain 2>/dev/null | wc -l | tr -d ' ')
-    (( n > 0 )) && print -P "%F{yellow}dotfiles:%f $n uncommitted change(s), see: chezmoi git status"
+    (( n > 0 )) && print -P "%F{yellow}dotfiles:%f $n uncommitted change(s). Save them: chezmoi git -- commit -am \"...\" && chezmoi git push"
+    n=$(git -C $repo rev-list --count @{u}..HEAD 2>/dev/null)
+    (( n > 0 )) && print -P "%F{yellow}dotfiles:%f $n commit(s) not pushed yet, run: chezmoi git push"
     n=$(git -C $repo rev-list --count HEAD..@{u} 2>/dev/null)
     (( n > 0 )) && print -P "%F{yellow}dotfiles:%f $n new commit(s) on GitHub, run: chezmoi update"
     # refresh what GitHub has at most once a day, in the background
