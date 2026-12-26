@@ -1,0 +1,16 @@
+{{ if eq .group "own" -}}
+#!/bin/sh
+# Make zsh the login shell, so new logins and tmux panes start zsh (not bash).
+zsh=$(command -v zsh) || exit 0
+me=$(id -un)
+current=$(getent passwd "$me" 2>/dev/null | cut -d: -f7)
+case "$current" in */zsh) exit 0 ;; esac
+SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
+grep -qx "$zsh" /etc/shells 2>/dev/null || echo "$zsh" | $SUDO tee -a /etc/shells >/dev/null
+if $SUDO chsh -s "$zsh" "$me"; then
+  echo "Login shell changed to $zsh. Log out and back in; if tmux was already running: tmux kill-server"
+else
+  echo "Could not change the login shell (central accounts?). Try: sudo chsh -s $zsh $me" >&2
+fi
+exit 0
+{{ end -}}

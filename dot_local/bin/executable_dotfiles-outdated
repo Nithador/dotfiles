@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Compare the tool versions pinned in the dotfiles (.chezmoidata/versions.toml) with the
+# latest GitHub releases. Read-only: it changes nothing.
+# To upgrade a tool: edit its line in versions.toml, commit + push, then `chezmoi update`.
+set -u
+
+src=$(chezmoi source-path 2>/dev/null || echo "$HOME/.local/share/chezmoi")
+file="$src/.chezmoidata/versions.toml"
+[ -r "$file" ] || { echo "not found: $file" >&2; exit 1; }
+
+# name in versions.toml -> GitHub repo
+repo_for() {
+  case $1 in
+    fzf) echo junegunn/fzf ;;            zoxide) echo ajeetdsouza/zoxide ;;
+    starship) echo starship/starship ;;  ripgrep) echo BurntSushi/ripgrep ;;
+    fd) echo sharkdp/fd ;;               bat) echo sharkdp/bat ;;
+    eza) echo eza-community/eza ;;       delta) echo dandavison/delta ;;
+    tlrc) echo tldr-pages/tlrc ;;        atuin) echo atuinsh/atuin ;;
+    jq) echo jqlang/jq ;;                nvim) echo neovim/neovim-releases ;;
+    zsh_autosuggestions) echo zsh-users/zsh-autosuggestions ;;
+    zsh_syntax_highlighting) echo zsh-users/zsh-syntax-highlighting ;;
+    fzf_tab) echo Aloxaf/fzf-tab ;;      tpm) echo tmux-plugins/tpm ;;
+  esac
+}
+
+# GitHub API: use gh (authenticated, higher rate limit) when available, else curl.
+api() {
+  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+    gh api "$1" 2>/dev/null
+  else
+    curl -fsSL -H 'Accept: application/vnd.github+json' "https://api.github.com/$1" 2>/dev/null
+  fi
+}
+field() { sed -n "s/.*\"$1\": *\"\([^\"]*\)\".*/\1/p" | head -1; }   # no jq needed
+
+latest() {  # newest release tag, or the newest tag for repos without releases
+  local tag
+  tag=$(api "repos/$1/releases/latest" | field tag_name)
+  [ -z "$tag" ] && tag=$(api "repos/$1/tags?per_page=1" | field name)
+  printf '%s' "$tag" | sed -E 's/^(v|jq-)//'
+}
+
+printf '%-24s %-10s %-10s %s\n' TOOL PINNED LATEST ""
+outdated=0
+while IFS= read -r line; do
+  case $line in [a-z]*=*) ;; *) continue ;; esac
+  name=$(printf '%s' "$line" | sed -E 's/^([a-z_]+).*/\1/')
+  pinned=$(printf '%s' "$line" | sed -E 's/^[^"]*"([^"]*)".*/\1/')
+  repo=$(repo_for "$name")
+  [ -z "$repo" ] && continue
+  new=$(latest "$repo")
+  if [ -z "$new" ]; then status="? (no answer from GitHub)"
+  elif [ "$new" = "$pinned" ]; then status="ok"
+  else status="update available"; outdated=$((outdated + 1)); fi
+  printf '%-24s %-10s %-10s %s\n' "$name" "$pinned" "${new:--}" "$status"
+done < "$file"
+
+echo
+if [ $outdated -gt 0 ]; then
+  echo "$outdated update(s). Edit $file, check the release notes, then commit, push and 'chezmoi update'."
+else
+  echo "Everything is up to date."
+fi

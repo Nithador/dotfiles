@@ -1,0 +1,3 @@
+#!/bin/sh
+# Turn on the privacy check (.githooks/pre-commit) for commits to this public repo.
+git -C "{{ .chezmoi.sourceDir }}" config core.hooksPath .githooks

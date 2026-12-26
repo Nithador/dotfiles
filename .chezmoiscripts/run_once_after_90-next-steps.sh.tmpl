@@ -2,7 +2,7 @@
 echo
 echo "dotfiles installed (group: {{ .group }})."
 {{- if eq .group "own" }}
-case "$SHELL" in */zsh) ;; *) echo "Make zsh your login shell:  chsh -s $(command -v zsh)" ;; esac
+case "$(getent passwd "$(id -un)" | cut -d: -f7)" in */zsh) ;; *) echo "Login shell is not zsh yet:  sudo chsh -s $(command -v zsh) $(id -un)" ;; esac
 {{- end }}
 {{- if eq .group "hpc" }}
 echo "Open a new shell (or: exec bash) to load the new settings. tmux:  t"
