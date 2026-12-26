@@ -18,6 +18,21 @@ set -g @plugin 'idossha/tmux-nightfox'
 set -g @plugin 'christoomey/vim-tmux-navigator'
 set -g @tmux-nightfox 'terafox'
 
+# --- lazygit in a popup over the current pane, in the pane's folder (prefix + g; q closes it)
+bind g display-popup -E -w 90% -h 90% -d "#{pane_current_path}" lazygit
+
+# --- Sessions survive a reboot or `tmux kill-server`.
+# resurrect: prefix + C-s save, prefix + C-r restore (windows, panes, folders, pane text;
+# restarts nvim, less, man, htop, btop, lazygit and similar programs).
+# continuum: saves every 15 minutes and restores the last save when tmux starts.
+# Keep continuum last: it hooks into the status bar, which the theme sets.
+set -g @plugin 'tmux-plugins/tmux-resurrect'
+set -g @resurrect-capture-pane-contents 'on'
+set -g @resurrect-processes '"~nvim" btop htop lazygit "~yazi"'
+set -g @plugin 'tmux-plugins/tmux-continuum'
+set -g @continuum-restore 'on'
+set -g @continuum-save-interval '15'
+
 # Initialize TPM (keep this line at the very bottom)
 run '~/.tmux/plugins/tpm/tpm'
 {{- else -}}

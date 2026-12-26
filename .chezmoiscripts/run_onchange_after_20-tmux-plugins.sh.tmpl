@@ -1,5 +1,6 @@
 {{ if eq .group "mac" -}}
 #!/bin/sh
-# Install tmux plugins listed in ~/.tmux.local.conf (same as prefix + I)
+# Install tmux plugins listed in ~/.tmux.local.conf (same as prefix + I).
+# Runs again whenever that file changes: {{ include "dot_tmux.local.conf.tmpl" | sha256sum }}
 [ -x "$HOME/.tmux/plugins/tpm/bin/install_plugins" ] && "$HOME/.tmux/plugins/tpm/bin/install_plugins" >/dev/null || true
 {{ end -}}

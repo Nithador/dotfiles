@@ -1,7 +1,7 @@
 # Pinned versions of tools downloaded on Linux servers (and zsh/tmux plugins everywhere).
 # To upgrade: change a version here, commit, then `chezmoi update` on each machine.
 [versions]
-fzf = "0.76.0"
+fzf = "0.77.0"
 zoxide = "0.11.0"
 starship = "1.28.1"
 ripgrep = "16.0.0"
