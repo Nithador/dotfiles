@@ -36,9 +36,7 @@ cask "font-meslo-lg-nerd-font"
 cask "font-monaspace"
 
 # --- Other terminal tools
-brew "bottom"
 brew "dust"
-brew "lsd"
 brew "mosh"
 brew "navi"
 brew "openssh"
@@ -106,7 +104,6 @@ cask "codex"
 # --- Media, documents, data
 brew "ffmpeg"
 brew "imagemagick"
-brew "graphicsmagick"
 brew "ghostscript"
 brew "pandoc"
 brew "mpv"
