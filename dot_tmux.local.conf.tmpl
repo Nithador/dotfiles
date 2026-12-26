@@ -29,6 +29,9 @@ bind g display-popup -E -w 90% -h 90% -d "#{pane_current_path}" lazygit
 set -g @plugin 'tmux-plugins/tmux-resurrect'
 set -g @resurrect-capture-pane-contents 'on'
 set -g @resurrect-processes '"~nvim" btop htop lazygit "~yazi"'
+# Extra Ghostty windows and the quick terminal are throwaway views (grouped sessions, see
+# ~/.zshrc): drop them from each save so they don't come back as sessions after a restore.
+set -g @resurrect-hook-post-save-all 'f=$(readlink -f ~/.local/share/tmux/resurrect/last) && sed -i "" "/^grouped_session/d" "$f"'
 set -g @plugin 'tmux-plugins/tmux-continuum'
 set -g @continuum-restore 'on'
 set -g @continuum-save-interval '15'

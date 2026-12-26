@@ -5,7 +5,16 @@
 
 # --- tmux: auto-start only in Ghostty (not when called programmatically or by other terminals)
 if [[ -n "${GHOSTTY_RESOURCES_DIR}" ]] && [[ -z "${TMUX}" ]] && [[ $- == *i* ]]; then
-  tmux attach || tmux new
+  if ! tmux has-session 2>/dev/null; then
+    tmux new
+  elif tmux list-sessions -F '#{session_attached}' | grep -qx 0; then
+    tmux attach   # picks the most recent session not shown anywhere yet
+  else
+    # Every session is already open in another Ghostty window (or the quick terminal):
+    # open a separate view of the most recent one (a grouped session: same windows, its own
+    # current window), removed again when this window closes.
+    tmux new -t "$(tmux list-sessions -F '#{session_last_attached} #{session_name}' | sort -rn | head -1 | cut -d' ' -f2-)" \; set destroy-unattached on
+  fi
   exit
 fi
 

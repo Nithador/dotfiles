@@ -2,5 +2,9 @@
 #!/bin/sh
 # Install tmux plugins listed in ~/.tmux.local.conf (same as prefix + I).
 # Runs again whenever that file changes: {{ include "dot_tmux.local.conf.tmpl" | sha256sum }}
-[ -x "$HOME/.tmux/plugins/tpm/bin/install_plugins" ] && "$HOME/.tmux/plugins/tpm/bin/install_plugins" >/dev/null || true
+# Prints only failures. tpm itself always "fails": chezmoi unpacks it from a release archive,
+# and TPM only counts git clones as installed, so that line is dropped.
+[ -x "$HOME/.tmux/plugins/tpm/bin/install_plugins" ] &&
+  "$HOME/.tmux/plugins/tpm/bin/install_plugins" 2>&1 | grep 'download fail' | grep -v '"tpm"'
+exit 0
 {{ end -}}

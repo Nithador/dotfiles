@@ -14,3 +14,11 @@ macos-option-as-alt = left
 # Over SSH: install Ghostty's terminfo on the server the first time (ssh-terminfo),
 # and fall back to TERM=xterm-256color where that isn't possible (ssh-env)
 shell-integration-features = ssh-terminfo,ssh-env
+
+# Quick terminal: Option+Space from any app drops a terminal down from the top; the same key hides it.
+# Needs Ghostty allowed under System Settings > Privacy & Security > Accessibility (global key).
+# It opens a separate tmux view of your last session (see ~/.zshrc), so it doesn't mirror the main window.
+keybind = global:alt+space=toggle_quick_terminal
+quick-terminal-position = top
+quick-terminal-size = 45%
+quick-terminal-autohide = true
