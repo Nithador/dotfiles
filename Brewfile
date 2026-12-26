@@ -33,6 +33,7 @@ cask "font-monaspace"
 
 # --- Other terminal tools
 brew "openssh"
+cask "secretive"          # SSH keys in the Secure Enclave (Touch ID)
 brew "reattach-to-user-namespace"
 brew "rsync"
 brew "tree"

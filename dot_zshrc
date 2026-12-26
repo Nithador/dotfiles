@@ -14,6 +14,11 @@ typeset -U path PATH
 path=($HOME/.local/bin $HOME/bin $path)
 if [[ $OSTYPE == darwin* ]]; then
   path=($HOME/.local/bin $HOME/bin /opt/homebrew/bin $path /Library/TeX/texbin)
+  # SSH keys from Secretive (Secure Enclave, Touch ID) once its agent is running.
+  # ssh and git commit signing both use it; keys in ~/.ssh files keep working as before.
+  _secretive=$HOME/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
+  [[ -S $_secretive ]] && export SSH_AUTH_SOCK=$_secretive
+  unset _secretive
 fi
 
 ZPLUGINS=$HOME/.local/share/zsh/plugins   # fzf-tab, autosuggestions, syntax highlighting (chezmoi downloads them)
