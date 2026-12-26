@@ -1,0 +1,105 @@
+{{- /* Downloads managed by chezmoi. Versions live in .chezmoidata/versions.toml */ -}}
+{{- $v := .versions -}}
+{{- $gh := "https://github.com" -}}
+
+{{- if ne .group "hpc" }}
+# --- zsh plugins (every zsh machine)
+[".local/share/zsh/plugins/fzf-tab"]
+  type = "archive"
+  url = "{{ $gh }}/Aloxaf/fzf-tab/archive/refs/tags/v{{ $v.fzf_tab }}.tar.gz"
+  stripComponents = 1
+  exact = true
+[".local/share/zsh/plugins/zsh-autosuggestions"]
+  type = "archive"
+  url = "{{ $gh }}/zsh-users/zsh-autosuggestions/archive/refs/tags/v{{ $v.zsh_autosuggestions }}.tar.gz"
+  stripComponents = 1
+  exact = true
+[".local/share/zsh/plugins/zsh-syntax-highlighting"]
+  type = "archive"
+  url = "{{ $gh }}/zsh-users/zsh-syntax-highlighting/archive/refs/tags/{{ $v.zsh_syntax_highlighting }}.tar.gz"
+  stripComponents = 1
+  exact = true
+{{- end }}
+
+{{- if eq .group "mac" }}
+# --- tmux plugin manager (plugins themselves: prefix + I)
+[".tmux/plugins/tpm"]
+  type = "archive"
+  url = "{{ $gh }}/tmux-plugins/tpm/archive/refs/tags/v{{ $v.tpm }}.tar.gz"
+  stripComponents = 1
+  exact = true
+{{- end }}
+
+{{- if eq .chezmoi.os "linux" }}
+{{-   $arch := "" -}}
+{{-   if eq .chezmoi.arch "amd64" }}{{ $arch = "x86_64" }}{{ end -}}
+{{-   if eq .chezmoi.arch "arm64" }}{{ $arch = "aarch64" }}{{ end -}}
+{{-   if $arch }}
+{{-     $goarch := .chezmoi.arch -}}
+{{- /* static musl builds where they exist (old glibc on clusters); eza and delta have only gnu builds for aarch64 */ -}}
+{{-     $musl := printf "%s-unknown-linux-musl" $arch -}}
+{{-     $gnuOrMusl := $musl -}}
+{{-     if eq $arch "aarch64" }}{{ $gnuOrMusl = "aarch64-unknown-linux-gnu" }}{{ end -}}
+{{-     $nvimArch := "x86_64" -}}
+{{-     if eq $arch "aarch64" }}{{ $nvimArch = "arm64" }}{{ end }}
+
+# --- command-line tools for Linux servers (single binaries in ~/.local/bin)
+[".local/bin/fzf"]
+  type = "archive-file"
+  url = "{{ $gh }}/junegunn/fzf/releases/download/v{{ $v.fzf }}/fzf-{{ $v.fzf }}-linux_{{ $goarch }}.tar.gz"
+  path = "fzf"
+  executable = true
+[".local/bin/zoxide"]
+  type = "archive-file"
+  url = "{{ $gh }}/ajeetdsouza/zoxide/releases/download/v{{ $v.zoxide }}/zoxide-{{ $v.zoxide }}-{{ $musl }}.tar.gz"
+  path = "zoxide"
+  executable = true
+[".local/bin/starship"]
+  type = "archive-file"
+  url = "{{ $gh }}/starship/starship/releases/download/v{{ $v.starship }}/starship-{{ $musl }}.tar.gz"
+  path = "starship"
+  executable = true
+[".local/bin/rg"]
+  type = "archive-file"
+  url = "{{ $gh }}/BurntSushi/ripgrep/releases/download/{{ $v.ripgrep }}/ripgrep-{{ $v.ripgrep }}-{{ $musl }}.tar.gz"
+  path = "ripgrep-{{ $v.ripgrep }}-{{ $musl }}/rg"
+  executable = true
+[".local/bin/fd"]
+  type = "archive-file"
+  url = "{{ $gh }}/sharkdp/fd/releases/download/v{{ $v.fd }}/fd-v{{ $v.fd }}-{{ $musl }}.tar.gz"
+  path = "fd-v{{ $v.fd }}-{{ $musl }}/fd"
+  executable = true
+[".local/bin/bat"]
+  type = "archive-file"
+  url = "{{ $gh }}/sharkdp/bat/releases/download/v{{ $v.bat }}/bat-v{{ $v.bat }}-{{ $musl }}.tar.gz"
+  path = "bat-v{{ $v.bat }}-{{ $musl }}/bat"
+  executable = true
+[".local/bin/eza"]
+  type = "archive-file"
+  url = "{{ $gh }}/eza-community/eza/releases/download/v{{ $v.eza }}/eza_{{ $gnuOrMusl }}.tar.gz"
+  path = "eza"
+  executable = true
+[".local/bin/delta"]
+  type = "archive-file"
+  url = "{{ $gh }}/dandavison/delta/releases/download/{{ $v.delta }}/delta-{{ $v.delta }}-{{ $gnuOrMusl }}.tar.gz"
+  path = "delta-{{ $v.delta }}-{{ $gnuOrMusl }}/delta"
+  executable = true
+[".local/bin/tldr"]
+  type = "archive-file"
+  url = "{{ $gh }}/tldr-pages/tlrc/releases/download/v{{ $v.tlrc }}/tlrc-v{{ $v.tlrc }}-{{ $musl }}.tar.gz"
+  path = "tldr"
+  executable = true
+[".local/opt/nvim"]
+  type = "archive"
+  url = "{{ $gh }}/neovim/neovim-releases/releases/download/v{{ $v.nvim }}/nvim-linux-{{ $nvimArch }}.tar.gz"
+  stripComponents = 1
+  exact = true
+{{-     if eq .group "own" }}
+[".local/bin/atuin"]
+  type = "archive-file"
+  url = "{{ $gh }}/atuinsh/atuin/releases/download/v{{ $v.atuin }}/atuin-{{ $musl }}.tar.gz"
+  path = "atuin-{{ $musl }}/atuin"
+  executable = true
+{{-     end }}
+{{-   end }}
+{{- end }}

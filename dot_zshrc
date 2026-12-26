@@ -1,0 +1,146 @@
+# ~/.zshrc: shared by the Mac and own servers (dotfiles repo, managed by chezmoi).
+# Machine-private settings go in ~/.zshrc.local (not in the repo).
+
+[[ -r ~/.config/dotfiles/env.sh ]] && source ~/.config/dotfiles/env.sh   # DOTFILES_GROUP=mac|own
+
+# --- tmux: auto-start only in Ghostty (not when called programmatically or by other terminals)
+if [[ -n "${GHOSTTY_RESOURCES_DIR}" ]] && [[ -z "${TMUX}" ]] && [[ $- == *i* ]]; then
+  tmux attach || tmux new
+  exit
+fi
+
+# --- PATH (typeset -U drops duplicates)
+typeset -U path PATH
+path=($HOME/.local/bin $HOME/bin $path)
+if [[ $OSTYPE == darwin* ]]; then
+  path=($HOME/.local/bin $HOME/bin /opt/homebrew/bin $path /Library/TeX/texbin)
+fi
+
+ZPLUGINS=$HOME/.local/share/zsh/plugins   # fzf-tab, autosuggestions, syntax highlighting (chezmoi downloads them)
+
+# --- History: large, de-duplicated, shared live between tmux panes
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=100000
+SAVEHIST=100000
+setopt EXTENDED_HISTORY       # save timestamps and durations
+setopt SHARE_HISTORY          # every shell sees commands from the others immediately
+setopt HIST_IGNORE_ALL_DUPS   # keep only the newest copy of a repeated command
+setopt HIST_IGNORE_SPACE      # a command starting with a space is not saved
+setopt HIST_REDUCE_BLANKS
+setopt HIST_VERIFY            # !! and friends expand first instead of running blindly
+
+# --- Completion
+[[ -d /opt/homebrew/share/zsh/site-functions ]] && fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
+autoload -Uz compinit
+# full security check once a day, fast start otherwise
+() {
+  setopt local_options extended_glob
+  if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) || ! -e ${ZDOTDIR:-$HOME}/.zcompdump ]]; then
+    compinit
+  else
+    compinit -C
+  fi
+}
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}' 'r:|[._-]=* r:|=*'  # case-insensitive, then fuzzy-ish
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*:git-checkout:*' sort false
+zstyle ':completion:*' menu no                        # fzf-tab draws the menu
+
+# fzf-tab: every Tab menu becomes a fuzzy list (must load after compinit)
+if [[ -r $ZPLUGINS/fzf-tab/fzf-tab.plugin.zsh ]] && (( $+commands[fzf] )); then
+  source $ZPLUGINS/fzf-tab/fzf-tab.plugin.zsh
+  zstyle ':fzf-tab:*' switch-group '<' '>'
+  zstyle ':fzf-tab:complete:(cd|z|__zoxide_z):*' fzf-preview 'eza -1 --color=always --icons $realpath 2>/dev/null || ls -1 $realpath'
+  zstyle ':fzf-tab:complete:(nvim|vim|bat|cat|less):*' fzf-preview \
+    '[[ -d $realpath ]] && eza -1 --color=always --icons $realpath || bat --color=always --style=numbers --line-range=:200 $realpath 2>/dev/null'
+fi
+
+# --- fzf: Ctrl-T pick files, Alt-C jump into a folder (Ctrl-R goes to atuin when installed)
+if (( $+commands[fzf] )); then
+  if (( $+commands[fd] )); then
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+  fi
+  export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:200 {} 2>/dev/null'"
+  export FZF_ALT_C_OPTS="--preview 'eza -1 --color=always --icons {} 2>/dev/null'"
+  export FZF_DEFAULT_OPTS='--height 50% --layout reverse --border'
+  source <(fzf --zsh)
+fi
+
+# --- Autosuggestion sources (atuin adds itself to the front of this list)
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+
+# --- atuin: searchable history on Ctrl-R; Up arrow stays the normal shell history
+(( $+commands[atuin] )) && eval "$(atuin init zsh --disable-up-arrow)"
+
+# --- Aliases
+(( $+commands[nvim] )) && { alias vim="nvim"; export EDITOR=nvim; }
+(( $+commands[eza] )) && alias ls="eza -lhg"
+(( $+commands[bat] )) && alias bat='bat -pp'
+(( $+commands[btop] )) && alias htop="btop"
+alias t='tmux new -A -s main'   # attach to (or create) the session "main"
+
+# --- Reset mouse reporting whenever the prompt is drawn. A dropped SSH session
+# can leave it on, which makes clicks print escape-code garbage.
+_reset_terminal_modes() {
+  printf '\e[?9l\e[?1000l\e[?1002l\e[?1003l\e[?1004l\e[?1005l\e[?1006l\e[?1015l\e[?1016l'
+  printf '\e[?1l\e>'   # also leave application cursor/keypad mode
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _reset_terminal_modes
+
+# --- Tools
+export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"    # same lazygit config path on macOS and Linux
+(( $+commands[direnv] )) && eval "$(direnv hook zsh)"       # per-folder .envrc (run `direnv allow` once per folder)
+
+# ssh from inside tmux: TERM=tmux-256color is unknown on many servers, so present xterm-256color
+# (outside tmux, Ghostty's own ssh integration handles this)
+if [[ -n $TMUX ]]; then
+  ssh() { TERM=xterm-256color command ssh "$@"; }
+fi
+
+# y: open yazi, and land in the folder you were in when you quit it (q); Q quits without cd
+if (( $+commands[yazi] )); then
+  y() {
+    local tmp="$(mktemp -t yazi-cwd.XXXXXX)" cwd
+    yazi "$@" --cwd-file="$tmp"
+    IFS= read -r -d '' cwd < "$tmp"
+    [[ -n "$cwd" && "$cwd" != "$PWD" ]] && builtin cd -- "$cwd"
+    rm -f -- "$tmp"
+  }
+fi
+
+# --- Local LLM helpers (Mac only): Alt-g generate a command, Alt-e explain one (Ollama)
+[[ -r ~/.config/zsh/llm.zsh ]] && source ~/.config/zsh/llm.zsh
+
+# --- Machine-private settings (aliases with private paths, conda/mamba init, ...)
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
+
+# --- Dotfiles status (Mac): remind about uncommitted edits and new commits on GitHub
+if [[ $DOTFILES_GROUP == mac && -d ~/.local/share/chezmoi/.git ]] && [[ -o interactive ]]; then
+  () {
+    local repo=~/.local/share/chezmoi n
+    n=$(git -C $repo status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+    (( n > 0 )) && print -P "%F{yellow}dotfiles:%f $n uncommitted change(s), see: chezmoi git status"
+    n=$(git -C $repo rev-list --count HEAD..@{u} 2>/dev/null)
+    (( n > 0 )) && print -P "%F{yellow}dotfiles:%f $n new commit(s) on GitHub, run: chezmoi update"
+    # refresh what GitHub has at most once a day, in the background
+    setopt local_options extended_glob
+    [[ -n $repo/.git/FETCH_HEAD(#qN.mh-24) ]] || (git -C $repo fetch -q >/dev/null 2>&1 &)
+  }
+fi
+
+# --- zoxide: `cd` jumps by frecency (`z proj`), `zi` opens a fuzzy picker (init after compinit)
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+  alias cd="z"
+fi
+
+# --- Prompt
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+
+# --- Plugins that wrap the line editor: autosuggestions, then syntax highlighting LAST
+[[ -r $ZPLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source $ZPLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh
+[[ -r $ZPLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source $ZPLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

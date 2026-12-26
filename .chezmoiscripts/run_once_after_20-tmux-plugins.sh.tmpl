@@ -1,0 +1,5 @@
+{{ if eq .group "mac" -}}
+#!/bin/sh
+# Install tmux plugins listed in ~/.tmux.local.conf (same as prefix + I)
+[ -x "$HOME/.tmux/plugins/tpm/bin/install_plugins" ] && "$HOME/.tmux/plugins/tpm/bin/install_plugins" >/dev/null || true
+{{ end -}}

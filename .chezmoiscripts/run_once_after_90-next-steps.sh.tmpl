@@ -1,0 +1,11 @@
+#!/bin/sh
+echo
+echo "dotfiles installed (group: {{ .group }})."
+{{- if eq .group "own" }}
+case "$SHELL" in */zsh) ;; *) echo "Make zsh your login shell:  chsh -s $(command -v zsh)" ;; esac
+{{- end }}
+{{- if eq .group "hpc" }}
+echo "Open a new shell (or: exec bash) to load the new settings. tmux:  t"
+{{- else }}
+echo "Open a new shell (or: exec zsh) to load the new settings."
+{{- end }}

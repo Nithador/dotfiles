@@ -1,0 +1,11 @@
+# atuin: local history search on Ctrl-R (no sync configured)
+# Enter puts the chosen command on the prompt so you can check/edit it; Tab does the same.
+enter_accept = false
+style = "compact"
+inline_height = 20
+show_preview = true
+# search modes: start with fuzzy over everything; Ctrl-R inside the UI cycles global/host/session/directory
+search_mode = "fuzzy"
+filter_mode = "global"
+update_check = false
+auto_sync = false

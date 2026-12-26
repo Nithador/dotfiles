@@ -1,0 +1,28 @@
+{{- if eq .group "mac" -}}
+# ~/.tmux.local.conf: this Mac only (servers keep the default C-b prefix and no plugins)
+
+# --- Prefix Ctrl-a (servers use the default Ctrl-b, so nested tmux needs no double-press)
+unbind C-b
+set -g prefix C-a
+bind C-a send-prefix
+bind a last-window
+
+# --- Copy to the macOS clipboard
+bind -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "pbcopy"
+bind -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "pbcopy"
+
+# --- Plugins (TPM: prefix + I install, prefix + U update)
+set -g @plugin 'tmux-plugins/tpm'
+set -g @plugin 'tmux-plugins/tmux-sensible'
+set -g @plugin 'idossha/tmux-nightfox'
+set -g @plugin 'christoomey/vim-tmux-navigator'
+set -g @tmux-nightfox 'terafox'
+
+# Initialize TPM (keep this line at the very bottom)
+run '~/.tmux/plugins/tpm/tpm'
+{{- else -}}
+# ~/.tmux.local.conf: server ({{ .group }}). Default prefix Ctrl-b, no plugins.
+# The status bar colour shows where you are: dark red = cluster, dark yellow = own server.
+set -g status-style "bg={{ if eq .group "hpc" }}colour52{{ else }}colour58{{ end }},fg=colour255"
+bind l last-window
+{{- end }}

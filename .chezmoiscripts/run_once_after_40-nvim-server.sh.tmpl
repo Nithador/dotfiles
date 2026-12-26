@@ -1,0 +1,6 @@
+{{ if ne .group "mac" -}}
+#!/bin/sh
+# Servers: LazyVim without language extras (editing, files, search, git only)
+f="$HOME/.config/nvim/lazyvim.json"
+[ -e "$f" ] || printf '{\n  "extras": [],\n  "install_version": 8,\n  "news": { "NEWS.md": "0" },\n  "version": 8\n}\n' > "$f"
+{{ end -}}

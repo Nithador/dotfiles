@@ -1,0 +1,24 @@
+{{- /* Asked once per machine during `chezmoi init`; answers are stored in ~/.config/chezmoi/chezmoi.toml */ -}}
+{{- $guess := "hpc" -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $guess = "mac" -}}
+{{- else -}}
+{{-   $groups := output "sh" "-c" "id -u; id -Gn" -}}
+{{-   if or (hasPrefix "0\n" $groups) (regexMatch "\\b(sudo|wheel|admin)\\b" $groups) -}}
+{{-     $guess = "own" -}}
+{{-   end -}}
+{{- end -}}
+{{- $group := promptChoiceOnce . "group" "Machine group (mac: this Mac, own: server with sudo, hpc: cluster)" (list "mac" "own" "hpc") $guess -}}
+{{- $name := promptStringOnce . "name" "Git user name" -}}
+{{- $email := promptStringOnce . "email" "Git email (stored only on this machine)" -}}
+
+# Files that are not templates become symlinks into the repo, so edits land there directly.
+mode = "symlink"
+
+[data]
+  group = {{ $group | quote }}
+  name = {{ $name | quote }}
+  email = {{ $email | quote }}
+
+[diff]
+  exclude = ["scripts"]

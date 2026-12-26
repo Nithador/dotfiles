@@ -1,0 +1,4 @@
+# lazygit (path set via LG_CONFIG_FILE in ~/.zshrc so it is the same on macOS and Linux)
+git:
+  diffRenderers:
+    - command: delta --dark --paging=never --line-numbers

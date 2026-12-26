@@ -1,0 +1,15 @@
+# Shared git settings (dotfiles repo). Identity and private settings: ~/.gitconfig (local only).
+[init]
+	defaultBranch = main
+[core]
+	# delta when installed, otherwise plain less
+	pager = "(command -v delta >/dev/null 2>&1 && delta) || less -FRX"
+[interactive]
+	diffFilter = "(command -v delta >/dev/null 2>&1 && delta --color-only) || cat"
+[delta]
+	navigate = true
+	line-numbers = true
+[merge]
+	conflictStyle = diff3
+[diff]
+	colorMoved = default

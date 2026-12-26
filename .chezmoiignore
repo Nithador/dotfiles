@@ -1,0 +1,28 @@
+# Paths here (relative to $HOME) are not installed on a machine. Template: depends on the group.
+README.md
+Brewfile
+
+{{ if ne .group "mac" -}}
+# Mac only
+.config/ghostty
+.config/zsh/llm.zsh
+.config/lazygit
+.config/nvim/lazyvim.json
+.config/nvim/lua/plugins/lang.lua
+{{- end }}
+
+{{ if eq .group "hpc" -}}
+# Clusters use bash: no zsh, no atuin
+.zshrc
+.config/zsh
+.config/atuin
+{{- end }}
+
+{{ if ne .group "hpc" -}}
+.config/bash
+{{- end }}
+
+{{ if eq .chezmoi.os "darwin" -}}
+# nvim comes from Homebrew on the Mac
+.local/bin/nvim
+{{- end }}

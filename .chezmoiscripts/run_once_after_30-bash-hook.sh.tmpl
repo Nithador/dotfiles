@@ -1,0 +1,7 @@
+{{ if eq .group "hpc" -}}
+#!/bin/sh
+# Load ~/.config/bash/rc.bash from the cluster's own ~/.bashrc (added once, nothing else changed)
+grep -qF '.config/bash/rc.bash' "$HOME/.bashrc" 2>/dev/null && exit 0
+printf '\n# dotfiles (chezmoi): interactive settings\n[ -f "$HOME/.config/bash/rc.bash" ] && . "$HOME/.config/bash/rc.bash"\n' >> "$HOME/.bashrc"
+echo "Added one line to ~/.bashrc to load ~/.config/bash/rc.bash"
+{{ end -}}

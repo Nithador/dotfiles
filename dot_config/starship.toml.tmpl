@@ -1,0 +1,46 @@
+# Two-line prompt: context on line 1, input on line 2.
+# Host and user appear only over SSH, coloured by machine group (red = cluster).
+add_newline = true
+format = """
+$username$hostname$directory$git_branch$git_state$git_status$python$conda$cmd_duration$status
+$character"""
+
+[username]
+format = "[$user]($style)@"
+style_user = "{{ if eq .group "hpc" }}bold red{{ else }}bold yellow{{ end }}"
+
+[hostname]
+ssh_only = true
+format = "[$hostname]($style) "
+style = "{{ if eq .group "hpc" }}bold red{{ else }}bold yellow{{ end }}"
+
+[directory]
+truncation_length = 4
+truncate_to_repo = true
+style = "bold cyan"
+
+[git_branch]
+format = "[$symbol$branch]($style) "
+
+[git_status]
+format = '([$all_status$ahead_behind]($style) )'
+
+[python]
+format = '[${symbol}${pyenv_prefix}(${version} )(\($virtualenv\) )]($style)'
+
+[conda]
+format = '[$symbol$environment]($style) '
+ignore_base = true
+
+[cmd_duration]
+min_time = 2_000
+format = "[took $duration]($style) "
+
+[status]
+disabled = false
+format = "[✗ $status]($style) "
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold green)"
