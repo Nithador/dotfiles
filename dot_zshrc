@@ -78,7 +78,6 @@ ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 # --- Aliases
 (( $+commands[nvim] )) && { alias vim="nvim"; export EDITOR=nvim; }
 (( $+commands[eza] )) && alias ls="eza -lhg"
-(( $+commands[bat] )) && alias bat='bat -pp'
 (( $+commands[btop] )) && alias htop="btop"
 alias t='tmux new -A -s main'   # attach to (or create) the session "main"
 

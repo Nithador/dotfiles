@@ -19,7 +19,6 @@ PROMPT_COMMAND="history -a${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 # --- Aliases
 command -v nvim >/dev/null && { alias vim=nvim; export EDITOR=nvim; }
 command -v eza  >/dev/null && alias ls='eza -lhg'
-command -v bat  >/dev/null && alias bat='bat -pp'
 alias t='tmux new -A -s main'   # attach to (or create) the session "main" on this login node
 
 # --- fzf: Ctrl-R history, Ctrl-T files, Alt-C folders

@@ -1,0 +1,6 @@
+# bat defaults on every machine (read by bat itself, so it works in any shell, with sudo -E, scripts...)
+# Plain style: no header, line numbers or grid, so copying from the screen gives clean text.
+# Into a pipe or a file bat always writes plain text without colours anyway.
+# One-off extras: bat -n (line numbers), bat --style=full, bat --paging=always
+--style=plain
+--paging=never
