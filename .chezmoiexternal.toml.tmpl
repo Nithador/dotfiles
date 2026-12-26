@@ -100,6 +100,11 @@
   url = "{{ $gh }}/atuinsh/atuin/releases/download/v{{ $v.atuin }}/atuin-{{ $musl }}.tar.gz"
   path = "atuin-{{ $musl }}/atuin"
   executable = true
+# jq: needed by the LLM helper (llm.zsh) that talks to the Mac's Ollama through the SSH tunnel
+[".local/bin/jq"]
+  type = "file"
+  url = "{{ $gh }}/jqlang/jq/releases/download/jq-{{ $v.jq }}/jq-linux-{{ $goarch }}"
+  executable = true
 {{-     end }}
 {{-   end }}
 {{- end }}

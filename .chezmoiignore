@@ -5,7 +5,6 @@ Brewfile
 {{ if ne .group "mac" -}}
 # Mac only
 .config/ghostty
-.config/zsh/llm.zsh
 .config/lazygit
 .config/nvim/lazyvim.json
 .config/nvim/lua/plugins/lang.lua

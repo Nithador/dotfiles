@@ -11,6 +11,7 @@ eza = "0.23.5"
 delta = "0.25.0"
 tlrc = "1.13.1"
 atuin = "18.29.0"
+jq = "1.8.2"
 nvim = "0.13.0"          # from neovim/neovim-releases: builds that run on old glibc (HPC)
 zsh_autosuggestions = "0.7.1"
 zsh_syntax_highlighting = "0.8.0"
